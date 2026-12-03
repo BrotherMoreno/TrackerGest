@@ -1,0 +1,32 @@
+# ============================================================
+#  Yape Tracker - requirements.txt
+# ============================================================
+# Flutter NO lee este archivo. Su "requirements.txt" real es pubspec.yaml,
+# y se instala con:  flutter pub get
+# Este archivo es la lista de lo que debe existir en tu PC.
+# INICIAR.bat (doble clic) comprueba Flutter, instala los paquetes y abre Chrome.
+
+## Herramientas (se instalan una sola vez en la PC)
+flutter        >= 3.24 (canal stable)     https://docs.flutter.dev/get-started/install
+dart           >= 3.3  (viene con Flutter)
+google-chrome  (para ver la app en el navegador)
+git            (para subir a GitHub)
+windows: Modo desarrollador activado (Ajustes > Para programadores)
+
+## Solo para el APK / teléfono (opcional)
+android-studio + Android SDK, JDK 17, Depuración USB activada
+
+## Paquetes de la app (se bajan solos con "flutter pub get")
+cupertino_icons                ^1.0.8
+sqflite                        ^2.3.3
+path                           ^1.9.0
+path_provider                  ^2.1.4
+image_picker                   ^1.1.2
+google_mlkit_text_recognition  ^0.13.1
+intl                           ^0.19.0
+excel                          ^4.0.6
+share_plus                     ^10.1.4
+
+## Uso rapido
+# Windows:  doble clic en INICIAR.bat      (o F5 en VS Code)
+# Mac/Linux: bash iniciar.sh
