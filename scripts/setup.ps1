@@ -20,6 +20,7 @@ if ($g) {
   (Get-Content $g.FullName) -replace 'minSdk(Version)?\s*=?\s*flutter\.minSdkVersion', 'minSdk = 23' | Set-Content $g.FullName
 }
 
+& "$PSScriptRoot\apply_native.ps1"
 flutter pub get
 flutter test
 Write-Host ""

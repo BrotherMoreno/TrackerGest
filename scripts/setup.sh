@@ -9,6 +9,7 @@ fi
 rm -f test/widget_test.dart
 sed -i.bak -E 's/minSdk(Version)?[[:space:]]*=?[[:space:]]*flutter\.minSdkVersion/minSdk = 23/' android/app/build.gradle* 2>/dev/null || true
 rm -f android/app/*.bak
+bash scripts/apply_native.sh
 flutter pub get
 flutter test
 echo "Listo. Chrome: flutter run -d chrome   |   Teléfono: flutter run"
