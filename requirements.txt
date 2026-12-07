@@ -16,6 +16,11 @@ windows: Modo desarrollador activado (Ajustes > Para programadores)
 ## Solo para el APK / teléfono (opcional)
 android-studio + Android SDK, JDK 17, Depuración USB activada
 
+## Lector de notificaciones (solo Android)
+# Lo instala scripts\setup.ps1 (o setup.sh) copiando native/android/ al proyecto
+# (notificaciones de Yape, receptor de Compartir y reglas R8 para ML Kit).
+# Android 13+: si instalas el APK a mano, permite "ajustes restringidos" en Info de la app.
+
 ## Paquetes de la app (se bajan solos con "flutter pub get")
 cupertino_icons                ^1.0.8
 sqflite                        ^2.3.3
@@ -26,7 +31,9 @@ google_mlkit_text_recognition  ^0.13.1
 intl                           ^0.19.0
 excel                          ^4.0.6
 share_plus                     ^10.1.4
+shared_preferences             ^2.3.2
+android_intent_plus            ^5.2.0
 
 ## Uso rapido
-# Windows:  doble clic en INICIAR.bat      (o F5 en VS Code)
+# Windows:  doble clic en INICIAR.bat (Chrome) o CREAR_APK.bat (APK)   (o F5 en VS Code)
 # Mac/Linux: bash iniciar.sh

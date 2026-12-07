@@ -1,5 +1,47 @@
 # Changelog
 
+## v0.4.0 — Compartir desde WhatsApp y APK arreglado
+### Añadido
+- **Compartir → Yape Tracker**: desde WhatsApp o la galería, abre una o varias capturas y compártelas. La app abre, pregunta a qué negocio pertenecen (si tienes más de uno), las lee con OCR y las guarda. Funciona con la app cerrada (`ShareReceiverActivity.java`).
+- Ajustes → *Compartir capturas* con la explicación de uso.
+- `CREAR_APK.bat` y `scripts/build_apk.ps1|.sh`: generan `dist/yape_tracker.apk` y guardan `build_apk.log`.
+
+### Arreglado
+- **APK release**: se añaden reglas R8 (`proguard-rules.pro`) para ML Kit — error conocido «Missing classes detected» que corta la build release — y se referencian en `build.gradle`. `apply_native` lo hace solo.
+- GitHub Actions ahora corre en **cualquier rama** (antes solo `main`), usa JDK 17, no se detiene por los tests y sube el **log** de la build como artefacto (`build-log`) aunque falle.
+- Con un tag `v*` el APK se adjunta a **Releases**.
+
+### Quitado
+- Build y publicación de la **web en GitHub Pages** (workflow y `scripts/build_web`). El modo demo en Chrome sigue disponible en local con `INICIAR.bat`.
+
+### Pendiente de verificar
+- No se compiló ni probó en un teléfono. Si el APK vuelve a fallar, el log dice por qué.
+
+### Próxima entrega (v0.5)
+- Copia de seguridad / restaurar datos y pagos por revisar. (Dime si prefieres otra prioridad.)
+
+## v0.3.0 — Pagos automáticos por notificación de Yape
+### Añadido
+- **Lector de notificaciones (Android)**: un servicio nativo (`native/android/YapeNotificationService.java`) guarda en cola las notificaciones de la app Yape. Sirve aunque Yape Tracker esté cerrado; los pagos se registran al abrirla o cada 10 s si ya está abierta.
+- Los pagos detectados sacan **nombre y monto** del texto de la notificación y se guardan con la hora real de llegada.
+- **Negocio por defecto** para pagos automáticos (Ajustes). Con un solo negocio se usa ese.
+- Anti-duplicados para notificaciones repetidas (mismo nombre y monto en menos de 3 minutos).
+- Ajustes → **Pagos automáticos**: última conexión del servicio, botón para activar el acceso a notificaciones, contador de detectados y **«Simular notificación»** (sirve para probar el flujo también en Chrome).
+- `scripts/apply_native.ps1` / `.sh`: copian el servicio a `android/` y lo registran en `AndroidManifest.xml`. `setup` y GitHub Actions lo llaman solos.
+- Test del parser con texto de notificación.
+
+### Privacidad
+- Solo se leen notificaciones del paquete de Yape (`com.bcp.innovacxion.yapeapp`). Todo queda en el teléfono.
+
+### Dependencias nuevas
+- `shared_preferences`, `android_intent_plus`.
+
+### Pendiente de verificar
+- No se compiló ni probó en un teléfono. El texto real de las notificaciones de Yape puede variar: si algún pago no se detecta, copia el texto exacto y se ajusta el parser.
+
+### Próxima entrega (v0.4)
+- Recibir capturas con **Compartir → Yape Tracker** desde WhatsApp.
+
 ## v0.2.5 — Arranque rápido
 - Carpeta `web/` ya incluida: ya no hace falta `flutter create` para ver la app en Chrome.
 - `INICIAR.bat` / `iniciar.sh`: comprueban Flutter, instalan paquetes (`flutter pub get`) y abren Chrome con un clic.
