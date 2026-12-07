@@ -20,4 +20,11 @@ void main() {
     expect(p.amount, 1250.0);
     expect(p.name, 'Maria Lopez');
   });
+
+  test('parsea el texto de una notificación', () {
+    final p = YapeParser.parse('Yape!\nJUAN PEREZ M. te envió un pago por S/ 25');
+    expect(p.amount, 25.0);
+    expect(p.name, 'JUAN PEREZ M.');
+    expect(p.direction, Direction.received);
+  });
 }
