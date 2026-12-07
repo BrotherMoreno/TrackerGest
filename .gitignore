@@ -7,3 +7,5 @@ build/
 pubspec.lock
 android/local.properties
 *.apk
+dist/
+build_apk.log
