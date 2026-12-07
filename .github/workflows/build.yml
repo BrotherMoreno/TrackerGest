@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write   # solo para adjuntar el APK a un Release cuando subes un tag v*
+  contents: write # solo para adjuntar el APK a un Release cuando subes un tag v*
 
 jobs:
   apk:
@@ -45,13 +45,24 @@ jobs:
         continue-on-error: true
 
       - name: Build APK
+        shell: bash # con shell explícito GitHub activa pipefail: si flutter falla, el paso falla
         run: flutter build apk --release 2>&1 | tee build_apk.log
+
+      - name: Mostrar el error de la build
+        if: failure()
+        shell: bash
+        run: |
+          grep -vE '^\[|Unzipping|Downloading' build_apk.log | tail -n 40 > error_tail.txt || true
+          { echo '### La build falló: últimas líneas'; echo '```'; cat error_tail.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          msg=$(sed 's/%/%25/g' error_tail.txt | sed ':a;N;$!ba;s/\n/%0A/g')
+          echo "::error title=Build APK falló::$msg"
 
       - name: Subir APK
         uses: actions/upload-artifact@v4
         with:
           name: yape-tracker-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
 
       - name: Subir log de la build (si algo falla, pásalo)
         if: always()
