@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'screens/home_shell.dart';
 import 'state/app_state.dart';
@@ -15,11 +16,28 @@ class YapeTrackerApp extends StatefulWidget {
   State<YapeTrackerApp> createState() => _YapeTrackerAppState();
 }
 
-class _YapeTrackerAppState extends State<YapeTrackerApp> {
-  late final AppState _state = AppState()..load();
+class _YapeTrackerAppState extends State<YapeTrackerApp> with WidgetsBindingObserver {
+  final AppState _state = AppState();
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _state.load().then((_) => _state.poll());
+    // Con la app abierta, revisa cada 10 s si llegaron pagos por notificación.
+    _timer = Timer.periodic(const Duration(seconds: 10), (_) => _state.poll());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    if (s == AppLifecycleState.resumed) _state.poll();
+  }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _timer?.cancel();
     _state.dispose();
     super.dispose();
   }

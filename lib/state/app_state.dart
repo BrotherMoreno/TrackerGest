@@ -1,9 +1,13 @@
 import 'dart:io';
 import 'package:flutter/widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/business.dart';
 import '../models/yape_payment.dart';
 import '../services/db.dart';
+import '../services/notification_inbox.dart';
 import '../services/ocr_service.dart';
+import '../services/share_inbox.dart';
+import '../services/yape_parser.dart';
 
 enum Period { today, month, all }
 
@@ -12,6 +16,10 @@ class AppState extends ChangeNotifier {
   List<YapePayment> payments = [];
   List<Business> businesses = [];
   int? filterBusinessId; // null = todos
+  int? autoBusinessId; // negocio para pagos detectados por notificación
+  int autoDetected = 0; // pagos detectados en esta sesión
+  List<SharedImage> sharedQueue = []; // capturas recibidas con «Compartir»
+  final Set<String> _sharedBusy = {};
   bool busy = false;
   bool loaded = false;
   String? error; // si algo falla al iniciar, se muestra en pantalla
@@ -22,6 +30,11 @@ class AppState extends ChangeNotifier {
       businesses = await AppDb.instance.allBusinesses();
       if (filterBusinessId != null && businesses.every((b) => b.id != filterBusinessId)) {
         filterBusinessId = null;
+      }
+      final prefs = await SharedPreferences.getInstance();
+      autoBusinessId = prefs.getInt('auto_business_id');
+      if (autoBusinessId != null && businesses.every((b) => b.id != autoBusinessId)) {
+        autoBusinessId = null;
       }
       error = null;
     } catch (e, st) {
@@ -67,7 +80,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ---- Pagos ----
+  // ---- Pagos desde capturas ----
   Future<String> importImages(List<String> paths, int businessId) async {
     busy = true;
     notifyListeners();
@@ -92,6 +105,94 @@ class AppState extends ChangeNotifier {
     return '$added agregadas a «$name»'
         '${dup > 0 ? ', $dup repetidas omitidas' : ''}'
         '${failed > 0 ? ', $failed no se pudieron leer' : ''}.';
+  }
+
+  // ---- Pagos desde notificaciones de Yape ----
+  /// Guarda como pagos las notificaciones recibidas. Devuelve cuántos pagos nuevos hubo.
+  Future<int> ingest(List<RawNotification> list) async {
+    if (!loaded || list.isEmpty) return 0;
+    final seen = [...payments];
+    var added = 0;
+    for (final n in list) {
+      final parsed = YapeParser.parse('${n.title}\n${n.text}');
+      if (parsed.amount <= 0) continue;
+      final dup = seen.any((x) =>
+          x.name.toLowerCase() == parsed.name.toLowerCase() &&
+          x.amount == parsed.amount &&
+          x.dateTime.difference(n.time).abs() < const Duration(minutes: 3));
+      if (dup) continue;
+      int? biz = autoBusinessId;
+      if (biz == null && businesses.length == 1) biz = businesses.first.id;
+      final pay = parsed.copyWith(dateTime: n.time, businessId: biz);
+      if (await AppDb.instance.insertPayment(pay)) {
+        seen.add(pay);
+        added++;
+      }
+    }
+    if (added > 0) {
+      autoDetected += added;
+      await load();
+    }
+    return added;
+  }
+
+  /// Lee la cola que deja el servicio de Android y la guarda (no hace nada en web).
+  Future<int> processNotifications() async {
+    if (!loaded || !NotificationInbox.supported) return 0;
+    final list = await NotificationInbox.peek();
+    if (list.isEmpty) return 0;
+    final added = await ingest(list);
+    await NotificationInbox.remove(list);
+    return added;
+  }
+
+  /// Revisa notificaciones y capturas compartidas pendientes.
+  Future<void> poll() async {
+    await processNotifications();
+    await checkShared();
+  }
+
+  // ---- Capturas recibidas con «Compartir → Yape Tracker» ----
+  Future<void> checkShared() async {
+    if (!loaded || !ShareInbox.supported) return;
+    final items = await ShareInbox.peek();
+    final known = sharedQueue.map((e) => e.key).toSet();
+    final fresh = items.where((e) => !known.contains(e.key) && !_sharedBusy.contains(e.key)).toList();
+    if (fresh.isEmpty) return;
+    sharedQueue = [...sharedQueue, ...fresh];
+    notifyListeners();
+  }
+
+  /// Importa las capturas compartidas al negocio elegido.
+  Future<String> importShared(int businessId) async {
+    final items = [...sharedQueue];
+    _sharedBusy.addAll(items.map((e) => e.key));
+    sharedQueue = [];
+    notifyListeners();
+    final msg = await importImages(items.map((e) => e.path).toList(), businessId);
+    await ShareInbox.remove(items);
+    _sharedBusy.removeAll(items.map((e) => e.key));
+    return msg;
+  }
+
+  Future<void> discardShared() async {
+    final items = [...sharedQueue];
+    _sharedBusy.addAll(items.map((e) => e.key));
+    sharedQueue = [];
+    notifyListeners();
+    await ShareInbox.remove(items);
+    _sharedBusy.removeAll(items.map((e) => e.key));
+  }
+
+  Future<void> setAutoBusiness(int? id) async {
+    autoBusinessId = id;
+    final prefs = await SharedPreferences.getInstance();
+    if (id == null) {
+      await prefs.remove('auto_business_id');
+    } else {
+      await prefs.setInt('auto_business_id', id);
+    }
+    notifyListeners();
   }
 
   Future<void> updatePayment(YapePayment x) async {
