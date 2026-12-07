@@ -157,7 +157,7 @@ class SettingsTab extends StatelessWidget {
               footer: const Text(
                   'Tus datos se guardan solo en este teléfono. Yape no ofrece API pública: el nombre se lee de la captura o de la notificación.'),
               children: const [
-                CupertinoListTile(title: Text('Versión'), additionalInfo: Text('0.4.0')),
+                CupertinoListTile(title: Text('Versión'), additionalInfo: Text('0.4.1')),
               ],
             ),
           ]),

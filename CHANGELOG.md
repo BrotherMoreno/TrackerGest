@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.4.1 — Arreglo de la build del APK
+- **Arreglado**: la build fallaba en `build.gradle.kts` con «`getDefaultProguardFile('proguard-android.txt')` is no longer supported». Con el Android Gradle Plugin 9 hay que usar `proguard-android-optimize.txt`. `apply_native` ahora escribe la línea correcta y además corrige proyectos donde ya se había aplicado la vieja.
+- GitHub Actions: `actions/checkout@v5` y `actions/setup-java@v5` (se quitan los avisos de versiones obsoletas).
+
 ## v0.4.0 — Compartir desde WhatsApp y APK arreglado
 ### Añadido
 - **Compartir → Yape Tracker**: desde WhatsApp o la galería, abre una o varias capturas y compártelas. La app abre, pregunta a qué negocio pertenecen (si tienes más de uno), las lee con OCR y las guarda. Funciona con la app cerrada (`ShareReceiverActivity.java`).
