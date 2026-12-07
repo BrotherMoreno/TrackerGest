@@ -18,9 +18,11 @@ for key, snip in (('YapeNotificationService','service_snippet.xml'),('ShareRecei
 open(p,'w',encoding='utf-8').write(s)
 for g in glob.glob('android/app/build.gradle*'):
     t=open(g,encoding='utf-8').read()
+    if 'proguard-android.txt' in t:
+        t=t.replace('proguard-android.txt','proguard-android-optimize.txt'); open(g,'w',encoding='utf-8').write(t)
     if 'proguard-rules.pro' in t: continue
-    line=('proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")' if g.endswith('.kts')
-          else "proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'")
+    line=('proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")' if g.endswith('.kts')
+          else "proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'")
     t2=re.sub(r'(?m)^([ \t]*)(signingConfig[ \t=].*)$', lambda m: m.group(0)+'\n'+m.group(1)+line, t, count=1)
     open(g,'w',encoding='utf-8').write(t2)
 PY

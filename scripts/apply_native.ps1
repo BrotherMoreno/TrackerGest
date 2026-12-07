@@ -24,9 +24,13 @@ Set-Content $manifest $xml -NoNewline -Encoding UTF8
 $bg = Get-ChildItem android\app -Filter "build.gradle*" | Select-Object -First 1
 if ($bg) {
   $c = Get-Content $bg.FullName -Raw
+  if ($c -match 'proguard-android\.txt') {
+    $c = $c -replace 'proguard-android\.txt', 'proguard-android-optimize.txt'
+    Set-Content $bg.FullName $c -NoNewline -Encoding UTF8
+  }
   if ($c -notmatch 'proguard-rules\.pro') {
-    if ($bg.Name -like '*.kts') { $line = 'proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")' }
-    else { $line = "proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'" }
+    if ($bg.Name -like '*.kts') { $line = 'proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")' }
+    else { $line = "proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'" }
     $re = New-Object System.Text.RegularExpressions.Regex('(?m)^([ \t]*)(signingConfig[ \t=].*?)(\r?)$')
     $c = $re.Replace($c, { param($m) $m.Groups[1].Value + $m.Groups[2].Value + $m.Groups[3].Value + "`n" + $m.Groups[1].Value + $line + $m.Groups[3].Value }, 1)
     Set-Content $bg.FullName $c -NoNewline -Encoding UTF8
