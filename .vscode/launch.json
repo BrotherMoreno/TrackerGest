@@ -1,7 +1,7 @@
 {
   "version": "0.2.0",
   "configurations": [
-    { "name": "Yape Tracker (Chrome)", "request": "launch", "type": "dart", "program": "lib/main.dart", "deviceId": "chrome" },
-    { "name": "Yape Tracker (teléfono)", "request": "launch", "type": "dart", "program": "lib/main.dart" }
+    { "name": "TrackerGest (Chrome)", "request": "launch", "type": "dart", "program": "lib/main.dart", "deviceId": "chrome" },
+    { "name": "TrackerGest (teléfono)", "request": "launch", "type": "dart", "program": "lib/main.dart" }
   ]
 }

@@ -2,7 +2,7 @@
 #   powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 $ErrorActionPreference = "Stop"
 Set-Location (Split-Path $PSScriptRoot -Parent)
-Write-Host "== Yape Tracker: instalación ==" -ForegroundColor Magenta
+Write-Host "== TrackerGest: instalación ==" -ForegroundColor Magenta
 
 if (-not (Get-Command flutter -ErrorAction SilentlyContinue)) {
   Write-Host "Flutter no está instalado o no está en el PATH. Lee REQUISITOS.md" -ForegroundColor Red

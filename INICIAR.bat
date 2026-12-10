@@ -1,7 +1,7 @@
 @echo off
 cd /d "%~dp0"
-title Yape Tracker
-echo === Yape Tracker: arranque rapido ===
+title TrackerGest
+echo === TrackerGest: arranque rapido ===
 where flutter >nul 2>nul
 if errorlevel 1 (
   echo Flutter no esta instalado o no esta en el PATH. Lee requirements.txt y REQUISITOS.md

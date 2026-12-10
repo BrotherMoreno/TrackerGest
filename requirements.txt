@@ -1,5 +1,5 @@
 # ============================================================
-#  Yape Tracker - requirements.txt
+#  TrackerGest - requirements.txt
 # ============================================================
 # Flutter NO lee este archivo. Su "requirements.txt" real es pubspec.yaml,
 # y se instala con:  flutter pub get
