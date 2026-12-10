@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.6.0 — Lectura correcta de capturas, diagramas y animaciones
+### Arreglado (probado con tus capturas reales)
+- **Monto en 0**: el OCR leía `s/ 20` en minúscula y la app solo aceptaba `S/`. Ahora reconoce mayúscula/minúscula, `S/20` y `S/.`.
+- **Hora del celular en vez de la del pago**: se tomaba el primer `hh:mm` del texto (el reloj del teléfono, `21:40`). Ahora usa la hora del pago (la que lleva «a. m.»/«p. m.» o va pegada a la fecha): `04 dic. 2026 07:48 a. m.` → 04/12/2026 07:48.
+- **Nombre `:`**: ahora toma el nombre que está bajo el monto («BNAC - Rebeca Moreno» → «Rebeca Moreno») e ignora textos de la interfaz de Yape.
+- **N.º de operación**: se detecta aunque el OCR lo deje lejos de su etiqueta (`13263`).
+- La misma captura importada dos veces ya no se duplica aunque no se haya leído el n.º de operación.
+- Tests con el texto real del OCR.
+
+### Añadido
+- **Resumen con diagramas**: barras de lo recibido (7 días / Mes / Año, toca una barra para ver su monto) y dona por negocio con leyenda y porcentajes.
+- **Animaciones**: barras y dona que crecen, montos que «cuentan» hasta su valor, secciones y filas que entran con fundido, y pantalla de carga animada.
+- **Pantalla de carga** al iniciar: logo, nombre y barra de progreso, con fundido hacia la app.
+
+### Pendiente de verificar
+- No se compiló ni probó en un teléfono. La lógica del lector sí se probó con el texto real de tus capturas.
+
+### Próxima entrega (v0.7)
+- Copia de seguridad / restaurar datos y pagos por revisar.
+
 ## v0.5.0 — TrackerGest: nuevo nombre, logo y importación más segura
 ### Añadido
 - **Nombre TrackerGest** en la app, el teléfono (ícono y menú «Compartir»), las pantallas y la versión web.

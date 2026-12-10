@@ -160,7 +160,7 @@ class SettingsTab extends StatelessWidget {
                 CupertinoListTile(
                   leading: LogoMark(size: 36),
                   title: Text('TrackerGest'),
-                  additionalInfo: Text('0.5.0'),
+                  additionalInfo: Text('0.6.0'),
                 ),
               ],
             ),
