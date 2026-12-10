@@ -10,6 +10,7 @@ $dest = "android\app\src\main\java\com\yapetracker\notif"
 New-Item -ItemType Directory -Force $dest | Out-Null
 Copy-Item native\android\*.java $dest -Force
 Copy-Item native\android\proguard-rules.pro android\app\proguard-rules.pro -Force
+Copy-Item native\android\res\* android\app\src\main\res\ -Recurse -Force
 
 $xml = Get-Content $manifest -Raw
 foreach ($pair in @(@("YapeNotificationService","service_snippet.xml"), @("ShareReceiverActivity","share_snippet.xml"))) {
@@ -18,6 +19,7 @@ foreach ($pair in @(@("YapeNotificationService","service_snippet.xml"), @("Share
     $xml = $xml -replace "</application>", ($snippet + "`n    </application>")
   }
 }
+$xml = [regex]::Replace($xml, '(<application[^>]*?android:label=")[^"]*(")', '${1}TrackerGest${2}')
 Set-Content $manifest $xml -NoNewline -Encoding UTF8
 
 # Referenciar proguard-rules.pro en el build de release (si aun no esta)
@@ -36,4 +38,4 @@ if ($bg) {
     Set-Content $bg.FullName $c -NoNewline -Encoding UTF8
   }
 }
-Write-Host "Nativo instalado: notificaciones de Yape + Compartir + reglas R8." -ForegroundColor Green
+Write-Host "Nativo instalado: notificaciones de Yape + Compartir + icono + nombre TrackerGest + reglas R8." -ForegroundColor Green

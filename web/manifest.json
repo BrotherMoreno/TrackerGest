@@ -1,9 +1,9 @@
 {
-    "name": "Yape Tracker",
-    "short_name": "Yape Tracker",
+    "name": "TrackerGest",
+    "short_name": "TrackerGest",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#742284",
+    "background_color": "#F7F0FA",
     "theme_color": "#742284",
     "description": "Gestor de capturas de Yape por negocio.",
     "orientation": "portrait-primary",

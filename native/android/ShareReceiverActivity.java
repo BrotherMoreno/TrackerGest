@@ -13,7 +13,7 @@ import java.io.OutputStream;
 import java.util.ArrayList;
 
 /**
- * Recibe imagenes de "Compartir -> Yape Tracker" (WhatsApp, galeria...).
+ * Recibe imagenes de "Compartir -> TrackerGest" (WhatsApp, galeria...).
  * Copia cada imagen a files/shared/ y deja su ruta en cola en SharedPreferences
  * ("flutter.yape_share_<hora>_<n>"). Luego abre la app, que las lee y las procesa.
  */

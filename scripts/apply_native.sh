@@ -7,6 +7,7 @@ M=android/app/src/main/AndroidManifest.xml
 D=android/app/src/main/java/com/yapetracker/notif
 mkdir -p "$D" && cp native/android/*.java "$D/"
 cp native/android/proguard-rules.pro android/app/proguard-rules.pro
+cp -r native/android/res/. android/app/src/main/res/
 python3 - <<'PY'
 import re, glob
 p='android/app/src/main/AndroidManifest.xml'
@@ -15,6 +16,7 @@ for key, snip in (('YapeNotificationService','service_snippet.xml'),('ShareRecei
     if key not in s:
         sn=open('native/android/'+snip,encoding='utf-8').read()
         s=s.replace('</application>', sn+'\n    </application>',1)
+s=re.sub(r'(<application[^>]*?android:label=")[^"]*(")', r'\1TrackerGest\2', s, count=1)
 open(p,'w',encoding='utf-8').write(s)
 for g in glob.glob('android/app/build.gradle*'):
     t=open(g,encoding='utf-8').read()
@@ -26,4 +28,4 @@ for g in glob.glob('android/app/build.gradle*'):
     t2=re.sub(r'(?m)^([ \t]*)(signingConfig[ \t=].*)$', lambda m: m.group(0)+'\n'+m.group(1)+line, t, count=1)
     open(g,'w',encoding='utf-8').write(t2)
 PY
-echo "Nativo instalado: notificaciones de Yape + Compartir + reglas R8."
+echo "Nativo instalado: notificaciones de Yape + Compartir + icono + nombre TrackerGest + reglas R8."

@@ -112,4 +112,17 @@ class EmptyState extends StatelessWidget {
       );
 }
 
+/// Logo de TrackerGest (assets/logo.png).
+class LogoMark extends StatelessWidget {
+  final double size;
+  const LogoMark({super.key, this.size = 96});
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(size * 0.22),
+        child: Image.asset('assets/logo.png',
+            width: size, height: size, semanticLabel: 'Logo de TrackerGest'),
+      );
+}
+
 String moneyText(double v) => money.format(v);

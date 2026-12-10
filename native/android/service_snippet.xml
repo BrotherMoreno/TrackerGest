@@ -1,7 +1,7 @@
         <service
             android:name="com.yapetracker.notif.YapeNotificationService"
             android:exported="true"
-            android:label="Yape Tracker"
+            android:label="TrackerGest"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />

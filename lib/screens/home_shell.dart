@@ -64,7 +64,15 @@ class _HomeShellState extends State<HomeShell> {
       );
     }
     if (!s.loaded) {
-      return const CupertinoPageScaffold(child: Center(child: CupertinoActivityIndicator()));
+      return const CupertinoPageScaffold(
+        child: Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            LogoMark(size: 96),
+            SizedBox(height: 20),
+            CupertinoActivityIndicator(),
+          ]),
+        ),
+      );
     }
     if (s.sharedQueue.isNotEmpty && !_handling) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
