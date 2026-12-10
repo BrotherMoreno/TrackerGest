@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'screens/home_shell.dart';
+import 'screens/splash_gate.dart';
 import 'state/app_state.dart';
 import 'theme.dart';
 
@@ -49,7 +50,7 @@ class _YapeTrackerAppState extends State<YapeTrackerApp> with WidgetsBindingObse
           title: 'TrackerGest',
           debugShowCheckedModeBanner: false,
           theme: CupertinoThemeData(primaryColor: accent),
-          home: HomeShell(),
+          home: SplashGate(child: HomeShell()),
         ),
       );
 }

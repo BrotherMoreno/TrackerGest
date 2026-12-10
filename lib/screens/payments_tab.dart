@@ -3,6 +3,7 @@ import '../models/business.dart';
 import '../models/yape_payment.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/charts.dart';
 import '../widgets/common.dart';
 import '../widgets/import_flow.dart';
 import 'payment_form.dart';
@@ -79,7 +80,14 @@ class _PaymentsTabState extends State<PaymentsTab> {
               CupertinoListSection.insetGrouped(
                 margin: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                 footer: const Text('Desliza hacia la izquierda para borrar.'),
-                children: [for (final x in shown) _PaymentTile(payment: x, showBusiness: filterBiz == null)],
+                children: [
+                  for (var i = 0; i < shown.length; i++)
+                    FadeSlideIn(
+                      key: ValueKey('fs${shown[i].id}'),
+                      index: i,
+                      child: _PaymentTile(payment: shown[i], showBusiness: filterBiz == null),
+                    ),
+                ],
               ),
           ]),
         ),
