@@ -14,7 +14,7 @@ git            (para subir a GitHub)
 windows: Modo desarrollador activado (Ajustes > Para programadores)
 
 ## Solo para el APK / teléfono (opcional)
-android-studio + Android SDK, JDK 17, Depuración USB activada
+android-studio + Android SDK, JDK 21, Depuración USB activada
 
 ## Lector de notificaciones (solo Android)
 # Lo instala scripts\setup.ps1 (o setup.sh) copiando native/android/ al proyecto
