@@ -140,6 +140,17 @@ class _PaymentFormState extends State<PaymentForm> {
                 CupertinoFormRow(prefix: const Text('N.º operación'), child: Text(p.operation!)),
             ],
           ),
+          if (p.rawText.isNotEmpty)
+            CupertinoFormSection.insetGrouped(
+              header: const Text('TEXTO LEÍDO DE LA CAPTURA'),
+              footer: const Text('Si el monto o el nombre salen mal, corrígelos arriba.'),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Text(p.rawText, style: const TextStyle(fontSize: 13)),
+                ),
+              ],
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             child: CupertinoSlidingSegmentedControl<Direction>(

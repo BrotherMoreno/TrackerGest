@@ -84,18 +84,23 @@ class AppState extends ChangeNotifier {
   Future<String> importImages(List<String> paths, int businessId) async {
     busy = true;
     notifyListeners();
-    var added = 0, dup = 0, failed = 0;
+    var added = 0, dup = 0, failed = 0, review = 0;
+    String? firstError;
     for (final path in paths) {
       try {
         final pay = (await _ocr.process(path)).copyWith(businessId: businessId);
+        final ocrFailed = pay.rawText.startsWith('ERROR:');
+        if (ocrFailed) firstError ??= pay.rawText;
         if (await AppDb.instance.insertPayment(pay)) {
           added++;
+          if (ocrFailed || pay.amount <= 0) review++;
         } else {
           dup++;
           _deleteFile(pay.imagePath);
         }
-      } catch (_) {
+      } catch (e) {
         failed++;
+        firstError ??= 'ERROR: $e';
       }
     }
     await load();
@@ -103,8 +108,10 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     final name = businessById(businessId)?.name ?? 'el negocio';
     return '$added agregadas a «$name»'
-        '${dup > 0 ? ', $dup repetidas omitidas' : ''}'
-        '${failed > 0 ? ', $failed no se pudieron leer' : ''}.';
+        '${review > 0 ? ' ($review sin monto leído: tócalas para completarlas)' : ''}'
+        '${dup > 0 ? ', $dup repetidas omitidas (mismo n.º de operación)' : ''}'
+        '${failed > 0 ? ', $failed no se pudieron guardar' : ''}.'
+        '${firstError != null ? '\n\nDetalle técnico: $firstError' : ''}';
   }
 
   // ---- Pagos desde notificaciones de Yape ----
@@ -152,7 +159,7 @@ class AppState extends ChangeNotifier {
     await checkShared();
   }
 
-  // ---- Capturas recibidas con «Compartir → Yape Tracker» ----
+  // ---- Capturas recibidas con «Compartir → TrackerGest» ----
   Future<void> checkShared() async {
     if (!loaded || !ShareInbox.supported) return;
     final items = await ShareInbox.peek();

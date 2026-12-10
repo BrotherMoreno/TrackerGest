@@ -11,6 +11,8 @@ class OcrService {
   TextRecognizer? _recognizer;
 
   /// Android: copia la imagen, hace OCR y parsea.
+  /// Si el OCR falla NO se pierde la captura: devuelve un pago "Sin leer" con la imagen
+  /// (rawText empieza con "ERROR:") para que el usuario lo complete a mano.
   /// Web (demo): no hay OCR; genera un pago de ejemplo para ver la interfaz.
   Future<YapePayment> process(String sourcePath) async {
     if (kIsWeb) {
@@ -27,9 +29,19 @@ class OcrService {
         '${DateTime.now().microsecondsSinceEpoch}${p.extension(sourcePath)}');
     await File(sourcePath).copy(dest);
 
-    _recognizer ??= TextRecognizer(script: TextRecognitionScript.latin);
-    final result = await _recognizer!.processImage(InputImage.fromFilePath(dest));
-    return YapeParser.parse(result.text, imagePath: dest);
+    try {
+      _recognizer ??= TextRecognizer(script: TextRecognitionScript.latin);
+      final result = await _recognizer!.processImage(InputImage.fromFilePath(dest));
+      return YapeParser.parse(result.text, imagePath: dest);
+    } catch (e) {
+      return YapePayment(
+        name: 'Sin leer',
+        amount: 0,
+        dateTime: DateTime.now(),
+        imagePath: dest,
+        rawText: 'ERROR: $e',
+      );
+    }
   }
 
   void dispose() => _recognizer?.close();
