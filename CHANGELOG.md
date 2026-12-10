@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.4.3 — Build del APK: JDK 21
+
+- **Arreglado**: la build fallaba en `:image_picker_android:lintVitalAnalyzeRelease` con `NoSuchMethodError: java.util.List.removeLast()`. El lint del Android Gradle Plugin 9 usa APIs de **Java 21** y el workflow compilaba con Java 17. Ahora usa JDK 21.
+- Requisitos actualizados: JDK 21.
+
 ## v0.4.2 — La build ya no «pasa en verde» sin APK
 
 - **Arreglado (CI)**: el paso de build usaba `| tee` sin `pipefail`, así que la ejecución salía en verde aunque `flutter build apk` fallara y no hubiera APK. Ahora el paso falla de verdad.

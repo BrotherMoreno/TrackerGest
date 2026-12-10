@@ -1,7 +1,7 @@
 name: yape_tracker
 description: Gestor de capturas de Yape por negocio - seguimiento de depósitos recibidos.
 publish_to: none
-version: 0.4.1+10
+version: 0.4.3+12
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
