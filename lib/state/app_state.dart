@@ -86,12 +86,26 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     var added = 0, dup = 0, failed = 0, review = 0;
     String? firstError;
+    final seen = [...payments];
     for (final path in paths) {
       try {
         final pay = (await _ocr.process(path)).copyWith(businessId: businessId);
         final ocrFailed = pay.rawText.startsWith('ERROR:');
         if (ocrFailed) firstError ??= pay.rawText;
+        // Misma captura importada otra vez (aunque no se haya leído el n.º de operación)
+        final sameContent = pay.amount > 0 &&
+            pay.name != 'Sin nombre' &&
+            seen.any((x) =>
+                x.amount == pay.amount &&
+                x.name.toLowerCase() == pay.name.toLowerCase() &&
+                x.dateTime.difference(pay.dateTime).abs() < const Duration(minutes: 1));
+        if (sameContent) {
+          dup++;
+          _deleteFile(pay.imagePath);
+          continue;
+        }
         if (await AppDb.instance.insertPayment(pay)) {
+          seen.add(pay);
           added++;
           if (ocrFailed || pay.amount <= 0) review++;
         } else {
@@ -109,7 +123,7 @@ class AppState extends ChangeNotifier {
     final name = businessById(businessId)?.name ?? 'el negocio';
     return '$added agregadas a «$name»'
         '${review > 0 ? ' ($review sin monto leído: tócalas para completarlas)' : ''}'
-        '${dup > 0 ? ', $dup repetidas omitidas (mismo n.º de operación)' : ''}'
+        '${dup > 0 ? ', $dup repetidas omitidas' : ''}'
         '${failed > 0 ? ', $failed no se pudieron guardar' : ''}.'
         '${firstError != null ? '\n\nDetalle técnico: $firstError' : ''}';
   }
