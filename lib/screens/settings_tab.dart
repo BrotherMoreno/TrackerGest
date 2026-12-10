@@ -14,66 +14,50 @@ class SettingsTab extends StatelessWidget {
   Future<void> _exportExcel(BuildContext context) async {
     final s = AppScope.read(context);
     if (s.payments.isEmpty) {
-      await showMessage(context, 'No hay pagos para exportar',
-          'Importa tus capturas primero.');
+      await showMessage(context, 'No hay pagos para exportar', 'Importa tus capturas primero.');
       return;
     }
     final pick = await chooseBusiness(context, s.businesses,
-        includeAll: true,
-        message: 'Se creará un archivo .xlsx para guardar o compartir.');
+        includeAll: true, message: 'Se creará un archivo .xlsx para guardar o compartir.');
     if (pick == null || !context.mounted) return;
     final only = pick.id == allBusinesses.id ? null : pick;
     if (only != null && s.paymentsOf(only.id).isEmpty) {
-      await showMessage(
-          context, 'Sin pagos', '«${only.name}» aún no tiene pagos.');
+      await showMessage(context, 'Sin pagos', '«${only.name}» aún no tiene pagos.');
       return;
     }
     try {
-      await ExportService.exportExcel(
-          payments: s.payments, businesses: s.businesses, only: only);
+      await ExportService.exportExcel(payments: s.payments, businesses: s.businesses, only: only);
     } catch (e) {
-      if (context.mounted)
-        await showMessage(context, 'No se pudo exportar', '$e');
+      if (context.mounted) await showMessage(context, 'No se pudo exportar', '$e');
     }
   }
 
   Future<void> _copyCsv(BuildContext context) async {
     final s = AppScope.read(context);
-    await Clipboard.setData(
-        ClipboardData(text: ExportService.csv(s.payments, s.businesses)));
-    if (context.mounted)
-      await showMessage(context, 'CSV copiado',
-          'Pégalo en una nota o en una hoja de cálculo.');
+    await Clipboard.setData(ClipboardData(text: ExportService.csv(s.payments, s.businesses)));
+    if (context.mounted) await showMessage(context, 'CSV copiado', 'Pégalo en una nota o en una hoja de cálculo.');
   }
 
   Future<void> _pickAutoBusiness(BuildContext context) async {
     final s = AppScope.read(context);
     if (s.businesses.isEmpty) {
-      await showMessage(context, 'Primero crea un negocio',
-          'Ve a la pestaña Negocios y toca +.');
+      await showMessage(context, 'Primero crea un negocio', 'Ve a la pestaña Negocios y toca +.');
       return;
     }
     final b = await chooseBusiness(context, s.businesses,
-        message:
-            'Los pagos detectados por notificación se guardarán en este negocio.');
+        message: 'Los pagos detectados por notificación se guardarán en este negocio.');
     if (b != null) await s.setAutoBusiness(b.id);
   }
 
   Future<void> _simulate(BuildContext context) async {
     final s = AppScope.read(context);
     final r = Random();
-    const names = [
-      'SOFIA QUISPE R.',
-      'PEDRO DIAZ L.',
-      'ROSA HUAMAN C.',
-      'LUIS VEGA M.'
-    ];
+    const names = ['SOFIA QUISPE R.', 'PEDRO DIAZ L.', 'ROSA HUAMAN C.', 'LUIS VEGA M.'];
     final amount = 5 + r.nextInt(120);
     final added = await s.ingest([
       RawNotification(
           title: 'Yape!',
-          text:
-              '${names[r.nextInt(names.length)]} te envió un pago por S/ $amount',
+          text: '${names[r.nextInt(names.length)]} te envió un pago por S/ $amount',
           time: DateTime.now()),
     ]);
     if (!context.mounted) return;
@@ -99,7 +83,7 @@ class SettingsTab extends StatelessWidget {
             CupertinoListSection.insetGrouped(
               header: const Text('PAGOS AUTOMÁTICOS'),
               footer: Text(NotificationInbox.supported
-                  ? 'Yape Tracker lee solo las notificaciones de la app Yape, dentro de tu teléfono; no se envía nada a internet. '
+                  ? 'TrackerGest lee solo las notificaciones de la app Yape, dentro de tu teléfono; no se envía nada a internet. '
                       'Si instalaste el APK fuera de Play Store, en Android 13 o superior entra primero a Info de la app → ⋮ → «Permitir ajustes restringidos».'
                   : 'La lectura de notificaciones solo funciona en la app Android. Aquí puedes probar el flujo con una notificación simulada.'),
               children: [
@@ -107,13 +91,9 @@ class SettingsTab extends StatelessWidget {
                   FutureBuilder<DateTime?>(
                     future: NotificationInbox.connectedAt(),
                     builder: (ctx, snap) => CupertinoListTile(
-                      leading: Icon(snap.data != null
-                          ? CupertinoIcons.bell_fill
-                          : CupertinoIcons.bell_slash),
+                      leading: Icon(snap.data != null ? CupertinoIcons.bell_fill : CupertinoIcons.bell_slash),
                       title: const Text('Última conexión'),
-                      additionalInfo: Text(snap.data == null
-                          ? 'Sin activar'
-                          : dateFmt.format(snap.data!)),
+                      additionalInfo: Text(snap.data == null ? 'Sin activar' : dateFmt.format(snap.data!)),
                     ),
                   ),
                   CupertinoListTile(
@@ -148,17 +128,15 @@ class SettingsTab extends StatelessWidget {
               CupertinoListSection.insetGrouped(
                 header: const Text('COMPARTIR CAPTURAS'),
                 footer: const Text(
-                    'Desde WhatsApp o la galería: abre la captura → Compartir → Yape Tracker. La app te preguntará a qué negocio pertenece.'),
+                    'Desde WhatsApp o la galería: abre la captura → Compartir → TrackerGest. La app te preguntará a qué negocio pertenece.'),
                 children: const [
                   CupertinoListTile(
-                      leading: Icon(CupertinoIcons.share),
-                      title: Text('Compartir → Yape Tracker')),
+                      leading: Icon(CupertinoIcons.share), title: Text('Compartir → TrackerGest')),
                 ],
               ),
             CupertinoListSection.insetGrouped(
               header: const Text('EXPORTAR'),
-              footer: const Text(
-                  'El Excel trae una hoja de resumen, una hoja por negocio y una hoja con todos los pagos.'),
+              footer: const Text('El Excel trae una hoja de resumen, una hoja por negocio y una hoja con todos los pagos.'),
               children: [
                 CupertinoListTile(
                   leading: const Icon(CupertinoIcons.doc_chart),
@@ -180,7 +158,10 @@ class SettingsTab extends StatelessWidget {
                   'Tus datos se guardan solo en este teléfono. Yape no ofrece API pública: el nombre se lee de la captura o de la notificación.'),
               children: const [
                 CupertinoListTile(
-                    title: Text('Versión'), additionalInfo: Text('0.4.3')),
+                  leading: LogoMark(size: 36),
+                  title: Text('TrackerGest'),
+                  additionalInfo: Text('0.5.0'),
+                ),
               ],
             ),
           ]),

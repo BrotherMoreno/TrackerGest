@@ -46,7 +46,7 @@ class _YapeTrackerAppState extends State<YapeTrackerApp> with WidgetsBindingObse
   Widget build(BuildContext context) => AppScope(
         state: _state,
         child: const CupertinoApp(
-          title: 'Yape Tracker',
+          title: 'TrackerGest',
           debugShowCheckedModeBanner: false,
           theme: CupertinoThemeData(primaryColor: accent),
           home: HomeShell(),

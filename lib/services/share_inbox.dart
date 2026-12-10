@@ -8,7 +8,7 @@ class SharedImage {
   const SharedImage(this.key, this.path);
 }
 
-/// Imágenes que llegaron con «Compartir → Yape Tracker» (las deja ShareReceiverActivity).
+/// Imágenes que llegaron con «Compartir → TrackerGest» (las deja ShareReceiverActivity).
 class ShareInbox {
   static const _prefix = 'yape_share_';
 

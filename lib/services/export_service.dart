@@ -136,7 +136,7 @@ class ExportService {
     await Share.shareXFiles([
       XFile(file.path,
           mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
-    ], subject: 'Yape Tracker - ${only?.name ?? 'todos los negocios'}');
+    ], subject: 'TrackerGest - ${only?.name ?? 'todos los negocios'}');
   }
 
   static String csv(List<YapePayment> payments, List<Business> businesses) {
