@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write # solo para adjuntar el APK a un Release cuando subes un tag v*
+  contents: write   # solo para adjuntar el APK a un Release cuando subes un tag v*
 
 jobs:
   apk:
@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "21" # AGP 9 necesita JDK 21 (su lint usa List.removeLast, de Java 21)
+          java-version: "21"   # AGP 9 necesita JDK 21 (su lint usa List.removeLast, de Java 21)
 
       - uses: subosito/flutter-action@v2
         with:
@@ -45,7 +45,7 @@ jobs:
         continue-on-error: true
 
       - name: Build APK
-        shell: bash # con shell explícito GitHub activa pipefail: si flutter falla, el paso falla
+        shell: bash   # con shell explícito GitHub activa pipefail: si flutter falla, el paso falla
         run: flutter build apk --release 2>&1 | tee build_apk.log
 
       - name: Mostrar el error de la build
