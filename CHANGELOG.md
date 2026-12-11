@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.7.0 — Rediseño: Negocios, Pagos, barra flotante y pantallas de carga a elegir
+### Arreglado
+- **Lista cortada abajo**: el último pago quedaba tapado por la barra y no se podía subir. Todas las pantallas ahora dejan espacio al final.
+
+### Rediseño
+- **Barra de pestañas flotante** con efecto cristal (blur), borde fino y sombra suave; la pestaña activa se resalta con una pastilla y un pequeño rebote. Se esconde sola cuando sale el teclado.
+- **Pagos**: botón «Nuevo» en pastilla, buscador, **chips por negocio** (Todos, cada negocio, Sin negocio), pagos **agrupados por día** («HOY · 10 DIC 2026», «AYER…») con el total del día, filas con icono de color, hora y negocio, y los enviados en naranja con monto en rojo. Se mantiene deslizar para borrar.
+- **Negocios**: tarjeta de resumen del mes con «+ Nuevo», tarjetas por negocio con icono de color, pagos del mes, monto, porcentaje y **barra de progreso animada**, tarjeta «Sin negocio» (al tocarla abre Pagos filtrado) y nota informativa.
+- Resumen y Ajustes con el mismo encabezado, fondo lavanda, tarjetas con sombra suave y montos con cifras alineadas.
+- Las pestañas animan su entrada la primera vez que se abren.
+
+### Añadido
+- **4 pantallas de carga a elegir** (Ajustes → Apariencia → Pantalla de carga): Clásico, Barras, Pulso y Saludo («Buenos días» + lo que recibiste hoy). Al tocar una se elige y se ve la vista previa. Se recuerda la elegida.
+
+### Pendiente de verificar
+- No se compiló ni probó en un teléfono: revisa el diseño en tamaños de pantalla pequeños y con texto grande.
+
+### Próxima entrega (v0.8)
+- Copia de seguridad / restaurar datos y pagos por revisar.
+
 ## v0.6.0 — Lectura correcta de capturas, diagramas y animaciones
 ### Arreglado (probado con tus capturas reales)
 - **Monto en 0**: el OCR leía `s/ 20` en minúscula y la app solo aceptaba `S/`. Ahora reconoce mayúscula/minúscula, `S/20` y `S/.`.
