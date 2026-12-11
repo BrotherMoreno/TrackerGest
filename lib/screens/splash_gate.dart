@@ -1,9 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/charts.dart';
 import '../widgets/common.dart';
 
-/// Muestra la pantalla de carga animada al abrir la app (mínimo ~2 s y hasta que carguen los datos)
+/// Muestra la pantalla de carga elegida (mínimo ~2 s y hasta que carguen los datos)
 /// y luego hace un fundido hacia la app.
 class SplashGate extends StatefulWidget {
   final Widget child;
@@ -26,7 +27,8 @@ class _SplashGateState extends State<SplashGate> {
 
   @override
   Widget build(BuildContext context) {
-    final ready = _minTime && AppScope.of(context).loaded;
+    final s = AppScope.of(context);
+    final ready = _minTime && s.loaded;
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 650),
       switchInCurve: Curves.easeOut,
@@ -37,29 +39,224 @@ class _SplashGateState extends State<SplashGate> {
       ),
       child: ready
           ? KeyedSubtree(key: const ValueKey('app'), child: widget.child)
-          : const _Splash(key: ValueKey('splash')),
+          : SplashView(key: const ValueKey('splash'), style: s.splashStyle),
     );
   }
 }
 
-class _Splash extends StatefulWidget {
-  const _Splash({super.key});
+/// Vista previa a pantalla completa (se cierra sola o al tocar).
+class SplashPreview extends StatefulWidget {
+  final int style;
+  const SplashPreview({super.key, required this.style});
   @override
-  State<_Splash> createState() => _SplashState();
+  State<SplashPreview> createState() => _SplashPreviewState();
 }
 
-class _SplashState extends State<_Splash> with SingleTickerProviderStateMixin {
+class _SplashPreviewState extends State<SplashPreview> {
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.delayed(const Duration(milliseconds: 2600), () {
+      if (mounted) Navigator.of(context).maybePop();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: () => Navigator.of(context).maybePop(),
+        child: SplashView(style: widget.style),
+      );
+}
+
+/// 0 Clásico · 1 Barras · 2 Pulso · 3 Saludo
+class SplashView extends StatefulWidget {
+  final int style;
+  const SplashView({super.key, required this.style});
+  @override
+  State<SplashView> createState() => _SplashViewState();
+}
+
+class _SplashViewState extends State<SplashView> with TickerProviderStateMixin {
   late final AnimationController _c =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 1900))..forward();
+  late final AnimationController _p =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1500));
+
+  static const _weekdays = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+  static const _months = [
+    'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+    'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.style == 2) _p.repeat();
+  }
 
   @override
   void dispose() {
     _c.dispose();
+    _p.dispose();
     super.dispose();
   }
 
   Animation<double> _iv(double a, double b, Curve curve) =>
       CurvedAnimation(parent: _c, curve: Interval(a, b, curve: curve));
+
+  Widget _slide(Animation<double> a, Widget child) => FadeTransition(
+        opacity: a,
+        child: SlideTransition(
+          position: Tween<Offset>(begin: const Offset(0, 0.4), end: Offset.zero).animate(a),
+          child: child,
+        ),
+      );
+
+  Widget _title(Color brand, Animation<double> a) => _slide(
+        a,
+        Text('TrackerGest', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w700, color: brand)),
+      );
+
+  Widget _progress(Color brand) {
+    final bar = _iv(0.0, 1.0, Curves.easeInOut);
+    return SizedBox(
+      width: 160,
+      height: 4,
+      child: AnimatedBuilder(
+        animation: bar,
+        builder: (_, __) => ClipRRect(
+          borderRadius: BorderRadius.circular(2),
+          child: Stack(children: [
+            Container(color: brand.withAlpha(40)),
+            FractionallySizedBox(widthFactor: bar.value.clamp(0.0, 1.0), child: Container(color: brand)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  // ---- 0 · Clásico ----
+  Widget _classic(Color brand) {
+    final text = _iv(0.25, 0.65, Curves.easeOutCubic);
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      FadeTransition(
+        opacity: _iv(0.0, 0.25, Curves.easeOut),
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.55, end: 1).animate(_iv(0.0, 0.45, Curves.easeOutBack)),
+          child: const LogoMark(size: 120),
+        ),
+      ),
+      const SizedBox(height: 24),
+      _title(brand, text),
+      const SizedBox(height: 6),
+      FadeTransition(
+        opacity: text,
+        child: Text('Tus yapeos, ordenados por negocio',
+            style: TextStyle(fontSize: 14, color: CupertinoColors.secondaryLabel.resolveFrom(context))),
+      ),
+      const SizedBox(height: 36),
+      _progress(brand),
+    ]);
+  }
+
+  // ---- 1 · Barras: crecen como en el logo ----
+  Widget _bars(Color brand) {
+    const heights = [46.0, 76.0, 108.0];
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      SizedBox(
+        height: 120,
+        child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+          for (var i = 0; i < 3; i++)
+            AnimatedBuilder(
+              animation: _c,
+              builder: (_, __) {
+                final a = _iv(0.05 + i * 0.12, 0.5 + i * 0.12, Curves.easeOutBack);
+                return Container(
+                  width: 24,
+                  height: heights[i] * a.value.clamp(0.0, 1.15),
+                  margin: const EdgeInsets.symmetric(horizontal: 6),
+                  decoration: BoxDecoration(color: brand, borderRadius: BorderRadius.circular(12)),
+                );
+              },
+            ),
+        ]),
+      ),
+      const SizedBox(height: 28),
+      _title(brand, _iv(0.55, 0.85, Curves.easeOutCubic)),
+      const SizedBox(height: 36),
+      _progress(brand),
+    ]);
+  }
+
+  // ---- 2 · Pulso: ondas suaves alrededor del logo ----
+  Widget _pulse(Color brand) {
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      SizedBox(
+        width: 280,
+        height: 280,
+        child: Stack(alignment: Alignment.center, children: [
+          AnimatedBuilder(
+            animation: _p,
+            builder: (_, __) => Stack(alignment: Alignment.center, children: [
+              for (var k = 0; k < 2; k++)
+                () {
+                  final phase = (_p.value + k * 0.5) % 1.0;
+                  final size = 120 + phase * 150;
+                  return Container(
+                    width: size,
+                    height: size,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: brand.withAlpha(((1 - phase) * 100).round()), width: 2),
+                    ),
+                  );
+                }(),
+            ]),
+          ),
+          FadeTransition(
+            opacity: _iv(0.0, 0.3, Curves.easeOut),
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.8, end: 1).animate(_iv(0.0, 0.5, Curves.easeOutBack)),
+              child: const LogoMark(size: 120),
+            ),
+          ),
+        ]),
+      ),
+      _title(brand, _iv(0.25, 0.65, Curves.easeOutCubic)),
+    ]);
+  }
+
+  // ---- 3 · Saludo: buenos días + lo que recibiste hoy ----
+  Widget _greeting(Color brand) {
+    final s = AppScope.of(context);
+    final now = DateTime.now();
+    final g = now.hour < 12 ? 'Buenos días' : (now.hour < 19 ? 'Buenas tardes' : 'Buenas noches');
+    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+    final a = _iv(0.1, 0.55, Curves.easeOutCubic);
+    final b = _iv(0.4, 0.85, Curves.easeOutCubic);
+    final today = AppState.totalReceived(s.payments, Period.today);
+
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      FadeTransition(opacity: _iv(0.0, 0.3, Curves.easeOut), child: const LogoMark(size: 76)),
+      const SizedBox(height: 24),
+      _slide(a, Text(g, style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: CupertinoColors.label.resolveFrom(context)))),
+      const SizedBox(height: 4),
+      _slide(a, Text('${_weekdays[now.weekday - 1]}, ${now.day} de ${_months[now.month - 1]}',
+          style: TextStyle(fontSize: 15, color: secondary))),
+      const SizedBox(height: 28),
+      _slide(
+        b,
+        !s.loaded
+            ? const CupertinoActivityIndicator()
+            : (today > 0
+                ? Column(children: [
+                    Text('Hoy recibiste', style: TextStyle(fontSize: 14, color: secondary)),
+                    AnimatedAmount(today, style: numStyle(size: 36, weight: FontWeight.w800, color: brand)),
+                  ])
+                : Text('Aún no hay pagos hoy', style: TextStyle(fontSize: 15, color: secondary))),
+      ),
+    ]);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,57 +265,17 @@ class _SplashState extends State<_Splash> with SingleTickerProviderStateMixin {
       context,
     );
     final brand = accent.resolveFrom(context);
-    final fadeLogo = _iv(0.0, 0.25, Curves.easeOut);
-    final popLogo = _iv(0.0, 0.45, Curves.easeOutBack);
-    final text = _iv(0.25, 0.65, Curves.easeOutCubic);
-    final bar = _iv(0.0, 1.0, Curves.easeInOut);
-
-    return CupertinoPageScaffold(
-      backgroundColor: bg,
-      child: Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          FadeTransition(
-            opacity: fadeLogo,
-            child: ScaleTransition(
-              scale: Tween<double>(begin: 0.55, end: 1).animate(popLogo),
-              child: const LogoMark(size: 120),
-            ),
-          ),
-          const SizedBox(height: 24),
-          FadeTransition(
-            opacity: text,
-            child: SlideTransition(
-              position: Tween<Offset>(begin: const Offset(0, 0.4), end: Offset.zero).animate(text),
-              child: Text('TrackerGest',
-                  style: TextStyle(fontSize: 30, fontWeight: FontWeight.w700, color: brand)),
-            ),
-          ),
-          const SizedBox(height: 6),
-          FadeTransition(
-            opacity: text,
-            child: Text('Tus yapeos, ordenados por negocio',
-                style: TextStyle(fontSize: 14, color: CupertinoColors.secondaryLabel.resolveFrom(context))),
-          ),
-          const SizedBox(height: 36),
-          SizedBox(
-            width: 160,
-            height: 4,
-            child: AnimatedBuilder(
-              animation: bar,
-              builder: (_, __) => ClipRRect(
-                borderRadius: BorderRadius.circular(2),
-                child: Stack(children: [
-                  Container(color: brand.withAlpha(40)),
-                  FractionallySizedBox(
-                    widthFactor: bar.value.clamp(0.0, 1.0),
-                    child: Container(color: brand),
-                  ),
-                ]),
-              ),
-            ),
-          ),
-        ]),
-      ),
-    );
+    final Widget body;
+    switch (widget.style) {
+      case 1:
+        body = _bars(brand);
+      case 2:
+        body = _pulse(brand);
+      case 3:
+        body = _greeting(brand);
+      default:
+        body = _classic(brand);
+    }
+    return CupertinoPageScaffold(backgroundColor: bg, child: Center(child: body));
   }
 }

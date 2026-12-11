@@ -7,6 +7,7 @@ import '../services/notification_inbox.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'appearance_screen.dart';
 
 class SettingsTab extends StatelessWidget {
   const SettingsTab({super.key});
@@ -75,11 +76,25 @@ class SettingsTab extends StatelessWidget {
     final autoName = s.businessById(s.autoBusinessId)?.name ??
         (s.businesses.length == 1 ? s.businesses.first.name : 'Sin negocio');
     return CupertinoPageScaffold(
-      backgroundColor: CupertinoColors.systemGroupedBackground,
+      backgroundColor: pageBg,
       child: CustomScrollView(slivers: [
-        const CupertinoSliverNavigationBar(largeTitle: Text('Ajustes')),
+        const SliverToBoxAdapter(child: ScreenHeader(title: 'Ajustes')),
         SliverToBoxAdapter(
           child: Column(children: [
+            CupertinoListSection.insetGrouped(
+              header: const Text('APARIENCIA'),
+              children: [
+                CupertinoListTile(
+                  leading: const Icon(CupertinoIcons.paintbrush),
+                  title: const Text('Pantalla de carga'),
+                  additionalInfo: Text(AppearanceScreen.names[s.splashStyle]),
+                  trailing: const CupertinoListTileChevron(),
+                  onTap: () => Navigator.of(context).push(
+                    CupertinoPageRoute<void>(builder: (_) => const AppearanceScreen()),
+                  ),
+                ),
+              ],
+            ),
             CupertinoListSection.insetGrouped(
               header: const Text('PAGOS AUTOMÁTICOS'),
               footer: Text(NotificationInbox.supported
@@ -160,13 +175,13 @@ class SettingsTab extends StatelessWidget {
                 CupertinoListTile(
                   leading: LogoMark(size: 36),
                   title: Text('TrackerGest'),
-                  additionalInfo: Text('0.6.0'),
+                  additionalInfo: Text('0.7.0'),
                 ),
               ],
             ),
           ]),
         ),
-        const SliverPadding(padding: EdgeInsets.only(bottom: 24)),
+        SliverPadding(padding: EdgeInsets.only(bottom: bottomInset(context))),
       ]),
     );
   }

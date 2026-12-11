@@ -20,7 +20,8 @@ class _SummaryTabState extends State<SummaryTab> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: CupertinoColors.secondarySystemGroupedBackground.resolveFrom(context),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: softShadow,
         ),
         child: child,
       );
@@ -73,9 +74,9 @@ class _SummaryTabState extends State<SummaryTab> {
     }
 
     return CupertinoPageScaffold(
-      backgroundColor: CupertinoColors.systemGroupedBackground,
+      backgroundColor: pageBg,
       child: CustomScrollView(slivers: [
-        const CupertinoSliverNavigationBar(largeTitle: Text('Resumen')),
+        const SliverToBoxAdapter(child: ScreenHeader(title: 'Resumen')),
         SliverToBoxAdapter(
           child: s.payments.isEmpty
               ? const EmptyState(
@@ -169,7 +170,7 @@ class _SummaryTabState extends State<SummaryTab> {
                   ),
                 ]),
         ),
-        const SliverPadding(padding: EdgeInsets.only(bottom: 24)),
+        SliverPadding(padding: EdgeInsets.only(bottom: bottomInset(context))),
       ]),
     );
   }
