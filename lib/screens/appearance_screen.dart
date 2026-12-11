@@ -7,18 +7,20 @@ import 'splash_gate.dart';
 class AppearanceScreen extends StatelessWidget {
   const AppearanceScreen({super.key});
 
-  static const names = ['Clásico', 'Barras', 'Pulso', 'Saludo'];
+  static const names = ['Clásico', 'Barras', 'Pulso', 'Saludo', 'Billete'];
   static const _desc = [
     'Logo con rebote y barra de progreso',
     'Las barras del logo crecen una a una',
     'Ondas suaves alrededor del logo',
     'Buenos días y lo que recibiste hoy',
+    'Un billete que se dibuja y se arma solo',
   ];
   static const _icons = [
     CupertinoIcons.star,
     CupertinoIcons.chart_bar_alt_fill,
     CupertinoIcons.dot_radiowaves_left_right,
     CupertinoIcons.sun_max,
+    CupertinoIcons.money_dollar_circle,
   ];
 
   @override
