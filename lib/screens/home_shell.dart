@@ -1,13 +1,15 @@
 import 'package:flutter/cupertino.dart';
 import '../models/business.dart';
 import '../state/app_state.dart';
+import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/floating_tab_bar.dart';
 import 'businesses_tab.dart';
 import 'payments_tab.dart';
 import 'settings_tab.dart';
 import 'summary_tab.dart';
 
-/// Barra de pestañas inferior (patrón iOS) con cuatro secciones.
+/// Cuatro secciones con barra de pestañas flotante.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
   @override
@@ -17,6 +19,7 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   bool _handling = false;
   bool _warned = false;
+  final Set<int> _built = {0}; // las pestañas se crean al visitarlas (así animan su entrada)
 
   /// Capturas recibidas con «Compartir»: pregunta el negocio y las importa.
   Future<void> _handleShared(AppState s) async {
@@ -56,10 +59,7 @@ class _HomeShellState extends State<HomeShell> {
       return CupertinoPageScaffold(
         navigationBar: const CupertinoNavigationBar(middle: Text('Error al iniciar')),
         child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Text(s.error!),
-          ),
+          child: SingleChildScrollView(padding: const EdgeInsets.all(16), child: Text(s.error!)),
         ),
       );
     }
@@ -79,24 +79,35 @@ class _HomeShellState extends State<HomeShell> {
         if (mounted) _handleShared(s);
       });
     }
+
+    _built.add(s.tabIndex);
     const tabs = <Widget>[SummaryTab(), PaymentsTab(), BusinessesTab(), SettingsTab()];
-    return CupertinoTabScaffold(
-      tabBar: CupertinoTabBar(items: const [
-        BottomNavigationBarItem(
-            icon: Icon(CupertinoIcons.chart_pie),
-            activeIcon: Icon(CupertinoIcons.chart_pie_fill),
-            label: 'Resumen'),
-        BottomNavigationBarItem(icon: Icon(CupertinoIcons.list_bullet), label: 'Pagos'),
-        BottomNavigationBarItem(
-            icon: Icon(CupertinoIcons.briefcase),
-            activeIcon: Icon(CupertinoIcons.briefcase_fill),
-            label: 'Negocios'),
-        BottomNavigationBarItem(
-            icon: Icon(CupertinoIcons.gear),
-            activeIcon: Icon(CupertinoIcons.gear_solid),
-            label: 'Ajustes'),
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+
+    return CupertinoPageScaffold(
+      backgroundColor: pageBg,
+      resizeToAvoidBottomInset: false,
+      child: Stack(children: [
+        Positioned.fill(
+          child: IndexedStack(
+            index: s.tabIndex,
+            children: [
+              for (var i = 0; i < tabs.length; i++) _built.contains(i) ? tabs[i] : const SizedBox.shrink(),
+            ],
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: AnimatedSlide(
+            duration: const Duration(milliseconds: 240),
+            curve: Curves.easeOutCubic,
+            offset: keyboardOpen ? const Offset(0, 1.8) : Offset.zero,
+            child: FloatingTabBar(index: s.tabIndex, onTap: s.goToTab),
+          ),
+        ),
       ]),
-      tabBuilder: (context, i) => CupertinoTabView(builder: (_) => tabs[i]),
     );
   }
 }

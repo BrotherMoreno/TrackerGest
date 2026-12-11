@@ -14,7 +14,7 @@ Future<void> importFlow(BuildContext context) async {
   Business? target;
   if (s.businesses.length == 1) {
     target = s.businesses.first;
-  } else if (s.filterBusinessId != null) {
+  } else if (s.filterBusinessId != null && s.filterBusinessId != AppState.looseFilter) {
     target = s.businessById(s.filterBusinessId);
   } else {
     target = await chooseBusiness(context, s.businesses,

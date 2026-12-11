@@ -12,7 +12,14 @@ import '../services/yape_parser.dart';
 enum Period { today, month, all }
 
 class AppState extends ChangeNotifier {
+  AppState({this.splashStyle = 0});
+
+  /// Valor especial del filtro: pagos sin negocio asignado.
+  static const looseFilter = -1;
+
   final _ocr = OcrService();
+  int tabIndex = 0; // pestaña activa de la barra flotante
+  int splashStyle; // estilo de pantalla de carga (0-3)
   List<YapePayment> payments = [];
   List<Business> businesses = [];
   int? filterBusinessId; // null = todos
@@ -28,10 +35,13 @@ class AppState extends ChangeNotifier {
     try {
       payments = await AppDb.instance.allPayments();
       businesses = await AppDb.instance.allBusinesses();
-      if (filterBusinessId != null && businesses.every((b) => b.id != filterBusinessId)) {
+      if (filterBusinessId != null &&
+          filterBusinessId != looseFilter &&
+          businesses.every((b) => b.id != filterBusinessId)) {
         filterBusinessId = null;
       }
       final prefs = await SharedPreferences.getInstance();
+      splashStyle = prefs.getInt('splash_style') ?? splashStyle;
       autoBusinessId = prefs.getInt('auto_business_id');
       if (autoBusinessId != null && businesses.every((b) => b.id != autoBusinessId)) {
         autoBusinessId = null;
@@ -54,8 +64,22 @@ class AppState extends ChangeNotifier {
   List<YapePayment> paymentsOf(int? businessId) =>
       payments.where((p) => p.businessId == businessId).toList();
 
-  List<YapePayment> get visible =>
-      filterBusinessId == null ? payments : paymentsOf(filterBusinessId);
+  List<YapePayment> get visible => filterBusinessId == null
+      ? payments
+      : paymentsOf(filterBusinessId == looseFilter ? null : filterBusinessId);
+
+  void goToTab(int i) {
+    if (tabIndex == i) return;
+    tabIndex = i;
+    notifyListeners();
+  }
+
+  Future<void> setSplashStyle(int style) async {
+    splashStyle = style;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('splash_style', style);
+  }
 
   static double totalReceived(Iterable<YapePayment> list, Period period) {
     final now = DateTime.now();

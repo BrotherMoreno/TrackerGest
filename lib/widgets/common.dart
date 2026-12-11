@@ -1,4 +1,6 @@
+import 'dart:math' as math;
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
 import '../models/business.dart';
 import '../theme.dart';
 
@@ -123,6 +125,72 @@ class LogoMark extends StatelessWidget {
         child: Image.asset('assets/logo.png',
             width: size, height: size, semanticLabel: 'Logo de TrackerGest'),
       );
+}
+
+/// Espacio al final de cada lista para que nada quede tapado por la barra flotante.
+double bottomInset(BuildContext context) => math.max(MediaQuery.paddingOf(context).bottom, 10) + 100;
+
+/// Título grande de pantalla con acción opcional a la derecha.
+class ScreenHeader extends StatelessWidget {
+  final String title;
+  final Widget? trailing;
+  const ScreenHeader({super.key, required this.title, this.trailing});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 10, 16, 8),
+        child: Row(children: [
+          Expanded(
+            child: Text(title,
+                style: TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.6,
+                    color: CupertinoColors.label.resolveFrom(context))),
+          ),
+          if (trailing != null) trailing!,
+        ]),
+      );
+}
+
+/// Botón en forma de pastilla (alto táctil de 44).
+class PillButton extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final VoidCallback onTap;
+  const PillButton({super.key, required this.label, required this.onTap, this.icon});
+
+  @override
+  Widget build(BuildContext context) {
+    final on = onDeepAccent.resolveFrom(context);
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        child: SizedBox(
+          height: 44,
+          child: Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+              decoration: BoxDecoration(
+                color: deepAccent.resolveFrom(context),
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (icon != null) ...[Icon(icon, size: 16, color: on), const SizedBox(width: 6)],
+                Text(label, style: TextStyle(color: on, fontWeight: FontWeight.w700, fontSize: 14)),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 String moneyText(double v) => money.format(v);
