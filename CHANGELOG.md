@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.7.1 — Pantalla de carga «Billete»
+- Nueva pantalla de carga **Billete**: el billete del logo se dibuja y se arma solo (borde, esquinas, círculo, las 3 barras que suben y un brillo final). Se elige en Ajustes → Pantalla de carga.
+
 ## v0.7.0 — Rediseño: Negocios, Pagos, barra flotante y pantallas de carga a elegir
 ### Arreglado
 - **Lista cortada abajo**: el último pago quedaba tapado por la barra y no se podía subir. Todas las pantallas ahora dejan espacio al final.
